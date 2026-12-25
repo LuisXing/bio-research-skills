@@ -96,6 +96,45 @@ python scripts/remote_r_runner.py pull --host my-lab-server --remote ~/projects/
 - **Gentle Pause (`SIGSTOP` / `SIGCONT`)**: If a shared server becomes overloaded during a long multi-hour sorting or velocity step, prefer `kill -STOP <pid>` to pause CPU/disk-I/O without destroying partial work (note that `SIGSTOP` keeps resident RAM allocated until `kill -CONT <pid>` or termination). Record every paused PID in a timestamped log file.
 - **Large File Transfer Hygiene**: Pull only final tables, figures, and diagnostic logs rather than multi-gigabyte raw FASTQ/BAM files unless specifically requested; if SSH/SFTP passes through a slow relay (e.g., symmetric NAT), warn the user and suggest compression (`tar -I zstd` / `pigz`) or resumable `rsync --partial` before transferring.
 
+---
+
+## Automated Job Monitoring & Webhook Notification (`scripts/job_monitor_notify.py`)
+
+Use [scripts/job_monitor_notify.py](./scripts/job_monitor_notify.py) (zero third-party dependencies, Python 3 stdlib only) to monitor long-running `Rscript` / `velocyto` / `SCENIC` / download pipelines without burning interactive chat tokens:
+
+- **Four-Signal Classification**: Combines active PID/regex check, log freshness & error patterns (`Error`, `Execution halted`, `Traceback`, `Killed`, `OOM`), **verified non-empty output artifacts** (ignoring empty folders and 0-byte stubs), and shared-server CPU/RAM caps (`--max-cpu-pct`, `--max-ram-gb`) into `RUNNING`, `STALLED`, `RESOURCE_WARN`, `FAILED`, `COMPLETED`, or `IDLE`.
+- **State Deduplication**: Pass `--state-file` so notifications fire only when status changes, verified artifact count advances, or a new alert occurs (avoiding spam).
+- **Secrets via Environment Variables Only**: Export `MONITOR_WEBHOOK_URL` and `MONITOR_WEBHOOK_PROVIDER` (`feishu`, `dingtalk`, `wecom`, `slack`, `discord`, `ntfy`, or `generic`) in your shell or user-private cron env file (`chmod 600`); never hardcode webhook URLs in scripts.
+
+### Mode A: Remote Read-Only Check Over SSH (From Laptop or Cloud Sandbox)
+
+```bash
+export MONITOR_WEBHOOK_PROVIDER="feishu"
+export MONITOR_WEBHOOK_URL="https://open.feishu.cn/open-apis/bot/v2/hook/<YOUR_TOKEN>"
+
+python3 scripts/job_monitor_notify.py \
+  --job-name "scrna-velocity" \
+  --host my-lab-server \
+  --proc-regex "velocyto|samtools|Rscript" \
+  --log "~/projects/study1/logs/master.log" \
+  --artifact-dir "~/projects/study1/loom_out" \
+  --artifact-glob "*.loom" \
+  --min-artifact-bytes 1024 \
+  --expected-artifacts 12 \
+  --stall-minutes 45 \
+  --max-cpu-pct 600 \
+  --max-ram-gb 150 \
+  --state-file "~/.cache/job_monitor_velocity.json"
+```
+
+### Mode B: Direct On-Server Cron Check (Every 30 Minutes)
+
+Omit `--host` when running directly on the Linux server (see `crontab` example in [references/server-setup-template.md](./references/server-setup-template.md)). Preview payloads safely without sending HTTP via `--dry-run-notify`, and verify offline logic with:
+
+```bash
+python3 scripts/test_job_monitor_notify.py
+```
+
 ## Related Skill
 
 - Need to drive this private Linux server 24/7 from a cloud desktop / mobile-controlled agent sandbox and lend outbound internet ephemerally via `ssh -R`? See [`cloud-sandbox-server-bridge`](https://github.com/LuisXing/workflow-agent-skills/tree/main/skills/cloud-sandbox-server-bridge).

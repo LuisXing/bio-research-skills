@@ -17,7 +17,7 @@
 | [`bulk-proteomics-pathway-audit`](skills/bulk-proteomics-pathway-audit/SKILL.md) | Bulk RNA-seq / 蛋白组差异、PPI 与跨队列验证 | 伪 `.xls`/TSV 探测、raw counts `DESeq2` 规范、离群样本敏感性对照、STRING 多中心性 Hub + MCODE 配受体审计、双语 GO/KEGG/GSEA 及 GEO 队列来源核验 |
 | [`cell-comm-trajectory-verify`](skills/cell-comm-trajectory-verify/SKILL.md) | 拟时序、RNA Velocity 与细胞通讯 | Monocle2/3 + Slingshot + velocyto/scVelo 多方法交叉验证、`marker-anchor + velocity fate` 注释、scVelo 0.3.4 API 兼容、NicheNet/CellChat 抗污染与审稿人证据链 |
 | [`bioinfo-r-engineering`](skills/bioinfo-r-engineering/SKILL.md) | 科研级 R 脚本工程规范与发刊图表 | 自包含脚本模板、Bioconductor 命名空间与双中括号 `[[col]]` 防错（附静态检查脚本 `r_script_audit.py`）、Seurat v5 `JoinLayers`、Windows `.libPaths` 与高对比发表级导出规范 |
-| [`remote-r-server-ops`](skills/remote-r-server-ops/SKILL.md) | 远程 Linux 生信服务器安全 SSH/`Rscript` 运维 | 参数化 SSH 远程运行脚本 (`remote_r_runner.py`)、只读探测、CPU/RAM/磁盘 I/O 资源红线、后台 `nohup` 日志、`SIGSTOP` 温和暂停与 Rserve SSH 隧道规范 |
+| [`remote-r-server-ops`](skills/remote-r-server-ops/SKILL.md) | 远程 Linux 生信服务器安全 SSH/`Rscript` 运维与任务监控 | 参数化 SSH 运行脚本 (`remote_r_runner.py`)、脱敏任务监控与多渠道 Webhook 自动通知脚本 (`job_monitor_notify.py` + 离线单测)、CPU/RAM 红线、后台 `nohup`、`SIGSTOP` 温和暂停与 Rserve SSH 隧道规范 |
 
 ---
 

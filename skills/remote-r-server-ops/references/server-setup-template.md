@@ -44,3 +44,20 @@ When connecting over mesh VPNs (e.g., Tailscale DERP relays) or campus gateways,
 - Compress text/CSV/tar archives first (`zstd` / `pigz`).
 - Prefer resumable `rsync -avz --partial --progress` when available on both ends.
 - Pull only summary tables, figures, and logs to your laptop; leave multi-GB raw BAM/FASTQ/RDS artifacts on the server.
+
+## 4. Automated Monitoring via `cron` (Zero-Token Polling)
+
+Store your webhook URL in a private `chmod 600` file on the monitoring machine (e.g., `~/.config/job-monitor/webhook.env`):
+
+```bash
+export MONITOR_WEBHOOK_PROVIDER="feishu"   # or dingtalk / wecom / slack / discord / ntfy / generic
+export MONITOR_WEBHOOK_URL="https://<YOUR_WEBHOOK_URL>"
+```
+
+Add a 30-minute `crontab -e` entry (never commit real webhook URLs):
+
+```cron
+*/30 * * * * . "$HOME/.config/job-monitor/webhook.env" && /usr/bin/python3 "$HOME/scripts/job_monitor_notify.py" --job-name "study1-pipeline" --proc-regex "Rscript|velocyto|samtools" --log "$HOME/projects/study1/logs/run.log" --artifact-dir "$HOME/projects/study1/results" --artifact-glob "*.rds" --expected-artifacts 4 --stall-minutes 45 --max-cpu-pct 600 --max-ram-gb 150 --state-file "$HOME/.cache/study1_monitor.json" >> "$HOME/.cache/study1_monitor.log" 2>&1
+```
+
+> Note: If the private Linux server has no outbound internet access to reach your webhook, run `job_monitor_notify.py --host my-lab-server ...` from a connected cloud sandbox or local machine instead (over read-only `ssh -o BatchMode=yes`), so the webhook request originates from the internet-connected side.
