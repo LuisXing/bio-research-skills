@@ -67,7 +67,7 @@ cp -r skills/* /path/to/your-project/.agents/skills/
 
 ## 相关仓库
 
-- 通用学术文档、医学汇报 PPT、防过拟合量化回测与公网分享工具集：[LuisXing/workflow-agent-skills](https://github.com/LuisXing/workflow-agent-skills)
+- 通用学术文档、医学汇报 PPT、防过拟合量化回测、云电脑桥接内网服务器与公网分享工具集：[LuisXing/workflow-agent-skills](https://github.com/LuisXing/workflow-agent-skills)（含 [`cloud-sandbox-server-bridge`](https://github.com/LuisXing/workflow-agent-skills/tree/main/skills/cloud-sandbox-server-bridge)，适合需要从海外云电脑/手机端远程调度内网 R 服务器并通过 `ssh -R` 临时借网跑远程 AI CLI 的场景）
 
 ## License
 

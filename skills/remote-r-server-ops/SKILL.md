@@ -95,3 +95,7 @@ python scripts/remote_r_runner.py pull --host my-lab-server --remote ~/projects/
 - **Report PID + Log Path Immediately**: After starting a `--background` job, report the remote `PID`, `LOG` path, and a single non-blocking check command instead of polling aggressively in a tight loop.
 - **Gentle Pause (`SIGSTOP` / `SIGCONT`)**: If a shared server becomes overloaded during a long multi-hour sorting or velocity step, prefer `kill -STOP <pid>` to pause CPU/disk-I/O without destroying partial work (note that `SIGSTOP` keeps resident RAM allocated until `kill -CONT <pid>` or termination). Record every paused PID in a timestamped log file.
 - **Large File Transfer Hygiene**: Pull only final tables, figures, and diagnostic logs rather than multi-gigabyte raw FASTQ/BAM files unless specifically requested; if SSH/SFTP passes through a slow relay (e.g., symmetric NAT), warn the user and suggest compression (`tar -I zstd` / `pigz`) or resumable `rsync --partial` before transferring.
+
+## Related Skill
+
+- Need to drive this private Linux server 24/7 from a cloud desktop / mobile-controlled agent sandbox and lend outbound internet ephemerally via `ssh -R`? See [`cloud-sandbox-server-bridge`](https://github.com/LuisXing/workflow-agent-skills/tree/main/skills/cloud-sandbox-server-bridge).
