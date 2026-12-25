@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.rds
+*.Rds
+*.RDS
+*.h5ad
+*.loom
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+Thumbs.db
+*.log
